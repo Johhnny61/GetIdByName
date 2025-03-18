@@ -19,6 +19,7 @@ export async function getSellersWithoutId(limit = 500) {
       WHERE wb_id IS NULL
       AND firm_name IS NOT NULL
       AND firm_name != ''
+      ORDER BY id ASC
       LIMIT $1
     `, [limit]);
     
@@ -61,7 +62,7 @@ export async function updateSellerIdInDatabase(id, sellerId) {
       return false;
     }
   } catch (error) {
-    console.error(`❌ Ошибка при обновлении ID продавца в базе данных:`, error.message);
+    console.error(`❌ Ошибка при обновлении ID продавца в базе данных:`, error);
     return false;
   }
 }

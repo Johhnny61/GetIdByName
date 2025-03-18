@@ -443,3 +443,47 @@ export async function stopRequestListeners(driver) {
     console.warn('⚠️ Не удалось остановить перехват запросов:', error.message);
   }
 }
+
+    /**
+     * Очищает буфер Performance API от использованных сетевых запросов
+     * @param {WebDriver} driver - Драйвер Selenium
+     * @returns {Promise<boolean>} - true, если очистка выполнена успешно, иначе false
+     */
+    export async function clearPerformanceEntries(driver) {
+      try {
+        console.log('🧹 Очистка буфера Performance API...');
+        
+        // Выполняем JavaScript для очистки буфера Performance API
+        const result = await driver.executeScript(`
+          try {
+            // Получаем все ресурсы из Performance API
+            const resources = performance.getEntriesByType('resource');
+            console.log('Количество записей в Performance API до очистки: ' + resources.length);
+            
+            // Очищаем буфер
+            performance.clearResourceTimings();
+            
+            // Проверяем, что буфер очищен
+            const afterClear = performance.getEntriesByType('resource');
+            console.log('Количество записей в Performance API после очистки: ' + afterClear.length);
+            
+            return { success: true, before: resources.length, after: afterClear.length };
+          } catch (error) {
+            console.error('Ошибка при очистке Performance API: ' + error.message);
+            return { success: false, error: error.message };
+          }
+        `);
+        
+        if (result.success) {
+          console.log(`✅ Буфер Performance API успешно очищен. Было: ${result.before}, стало: ${result.after} записей.`);
+          return true;
+        } else {
+          console.error(`❌ Ошибка при очистке буфера Performance API: ${result.error}`);
+          return false;
+        }
+      } catch (error) {
+        console.error('❌ Ошибка при выполнении очистки Performance API:', error.message);
+        return false;
+      }
+    }
+    

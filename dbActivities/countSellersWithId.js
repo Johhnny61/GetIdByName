@@ -51,7 +51,7 @@ async function countSellersWithId() {
         FROM ${DB_CONFIG.tableName}
         WHERE wb_id IS NOT NULL
         ORDER BY RANDOM()
-        LIMIT 5
+        LIMIT 30
       `);
       
       console.log('\n🔍 Примеры продавцов с ID:');

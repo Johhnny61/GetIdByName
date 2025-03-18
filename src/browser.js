@@ -51,7 +51,7 @@ export async function setupDriver(options = {}) {
     // );
     
     // Настраиваем размер окна
-    const width = options.width || 1280;
+    const width = options.width || 1200;
     const height = options.height || 800;
     chromeOptions.windowSize({ width, height });
     

@@ -3,8 +3,8 @@
  * Содержит функции для безопасных кликов и других взаимодействий с элементами страницы
  */
 
-import { By, until } from 'selenium-webdriver';
-import { Key } from 'selenium-webdriver';
+import { By, until, Key } from 'selenium-webdriver';
+import { clearPerformanceEntries } from "./api.js"
 
 /**
  * Безопасно нажимает на элемент
@@ -301,6 +301,8 @@ export async function openFiltersAndSearchSellers(driver) {
  */
 export async function activateSellerSearchAndInput(driver, searchText) {
   try {
+    // To clear api requests
+    await clearPerformanceEntries(driver)
     console.log(`🔍 Активация поля поиска и ввод запроса: "${searchText}"...`);
     
     // Находим фильтр продавца

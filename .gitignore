@@ -7,7 +7,7 @@ package-lock.json
 yarn.lock
 
 # Переменные окружения
-.env
+.*
 
 # Логи
 logs

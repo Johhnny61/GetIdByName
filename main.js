@@ -126,8 +126,8 @@ async function main() {
         console.log(`🔍 Обрабатываем продавца: ${seller.firm_name}`);
         
         // Очищаем массив перехваченных запросов перед поиском
-        capturedRequests.length = 0;
-        
+        capturedRequests = [];
+
         // Активируем поле поиска и вводим имя продавца
         const searchActivated = await activateSellerSearchAndInput(mainDriver, seller.firm_name);
         
@@ -212,6 +212,8 @@ async function main() {
             }
           }
         }
+
+        console.log('Количество запросов в capturedRequests: ' + capturedRequests.length);
         
         // Извлекаем ID продавца из перехваченных запросов
         const sellerId = extractSellerIdFromCapturedRequests(seller.firm_name, capturedRequests);
