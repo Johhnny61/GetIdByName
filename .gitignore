@@ -3,33 +3,43 @@ node_modules/
 npm-debug.log
 yarn-debug.log
 yarn-error.log
+package-lock.json
+yarn.lock
 
-# Файлы окружения
+# Переменные окружения
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
 
 # Логи
 logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# Директории для сборки
-dist/
-build/
+# Директория с результатами
+results/
 
-# Кэш
-.npm
-.eslintcache
-.node_repl_history
-
-# IDE
+# Файлы среды разработки
 .idea/
 .vscode/
 *.swp
 *.swo
 
-# OS
+# Операционные системы
 .DS_Store
-Thumbs.db 
+Thumbs.db
+
+# Временные файлы
+tmp/
+temp/
+
+# Файлы ChromeDriver
+chromedriver.log
+
+# Кэш и логи Selenium
+.selenium/
+selenium-debug.log
+
+# Другие файлы проекта
+screenshots/
+downloads/
