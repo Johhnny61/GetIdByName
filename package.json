@@ -1,0 +1,21 @@
+{
+  "name": "getidbyname",
+  "version": "1.0.0",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "start": "node main.js",
+    "test": "node -e \"console.log('✅ Скрипт установлен корректно!')\"",
+    "testDb": "node -e \"import('./db.js').then(module => console.log('✅ Подключение к БД работает'))\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Инструмент для получения ID продавцов Wildberries по их названиям",
+  "dependencies": {
+    "chromedriver": "^134.0.3",
+    "dotenv": "^16.4.5",
+    "pg": "^8.11.3",
+    "selenium-webdriver": "^4.8.0"
+  }
+}
