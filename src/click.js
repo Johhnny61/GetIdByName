@@ -16,25 +16,25 @@ import { clearPerformanceEntries } from "./api.js"
 export async function safeClick(driver, element, elementName) {
   try {
     console.log(`🖱️ Пытаемся нажать на ${elementName}...`);
-    
+
     // Прокручиваем к элементу
     await driver.executeScript('arguments[0].scrollIntoView({block: "center", behavior: "smooth"})', element);
     await driver.sleep(500);
-    
+
     // Нажимаем на элемент
     await element.click();
     console.log(`✅ Успешно нажали на ${elementName}.`);
     return true;
   } catch (error) {
-    console.error(`❌ Ошибка при нажатии на ${elementName}:`, error.message);
-    
+    console.error(`❌ Ошибка при нажатии на ${elementName}:`, error);
+
     // Пробуем нажать через JavaScript, если обычный клик не сработал
     try {
       await driver.executeScript('arguments[0].click()', element);
       console.log(`✅ Успешно нажали на ${elementName} через JavaScript.`);
       return true;
     } catch (jsError) {
-      console.error(`❌ Ошибка при JavaScript-нажатии на ${elementName}:`, jsError.message);
+      console.error(`❌ Ошибка при JavaScript-нажатии на ${elementName}:`, jsError);
       return false;
     }
   }
@@ -51,33 +51,33 @@ export async function safeClick(driver, element, elementName) {
 export async function safeInput(driver, element, text, elementName) {
   try {
     console.log(`⌨️ Вводим текст в ${elementName}...`);
-    
+
     // Очищаем поле ввода
     await element.clear();
     await driver.sleep(500);
-    
+
     // Вводим текст
     await element.sendKeys(text);
     console.log(`✅ Успешно ввели текст в ${elementName}.`);
     return true;
   } catch (error) {
-    console.error(`❌ Ошибка при вводе текста в ${elementName}:`, error.message);
-    
+    console.error(`❌ Ошибка при вводе текста в ${elementName}:`, error);
+
     // Пробуем ввести текст через JavaScript, если обычный ввод не сработал
     try {
       // Устанавливаем значение поля
       await driver.executeScript(`arguments[0].value = "${text.replace(/"/g, '\\"')}";`, element);
-      
+
       // Генерируем событие ввода для активации обработчиков
       await driver.executeScript(`
         const event = new Event('input', { bubbles: true });
         arguments[0].dispatchEvent(event);
       `, element);
-      
+
       console.log(`✅ Успешно ввели текст в ${elementName} через JavaScript.`);
       return true;
     } catch (jsError) {
-      console.error(`❌ Ошибка при JavaScript-вводе текста в ${elementName}:`, jsError.message);
+      console.error(`❌ Ошибка при JavaScript-вводе текста в ${elementName}:`, jsError);
       return false;
     }
   }
@@ -91,105 +91,105 @@ export async function safeInput(driver, element, text, elementName) {
 export async function openFiltersAndSearchSellers(driver) {
   try {
     console.log('🔍 Ищем кнопку "Все фильтры"...');
-    
+
     // Ищем кнопку "Все фильтры"
     const allFiltersButton = await driver.findElement(By.css('.dropdown-filter__btn--all'));
-    
+
     if (allFiltersButton) {
       console.log('✅ Найдена кнопка "Все фильтры"');
-      
+
       // Нажимаем на кнопку "Все фильтры"
       await safeClick(driver, allFiltersButton, 'кнопку "Все фильтры"');
-      
+
       // Ждем появления панели фильтров
       console.log('⏳ Ожидаем появления панели фильтров...');
       await driver.wait(until.elementLocated(By.css('.filters-desktop.shown')), 10000);
       console.log('✅ Панель фильтров открыта');
-      
+
       // Прокручиваем панель фильтров, чтобы найти фильтр продавца
       console.log('🔍 Ищем фильтр "Продавец" в панели фильтров...');
-      
+
       // Находим контейнер фильтров
       const filtersContainer = await driver.findElement(By.css('.filters-desktop.shown'));
-      
+
       // Прокручиваем панель фильтров вниз, чтобы найти фильтр продавца
       await driver.executeScript(`
         const container = arguments[0];
         container.scrollTo(0, container.scrollHeight);
       `, filtersContainer);
-      
+
       await driver.sleep(2000);
-      
+
       // Ищем фильтр продавца
       const sellerFilterTitle = await driver.findElements(By.xpath('//h3[contains(text(), "Продавец")]'));
-      
+
       if (sellerFilterTitle.length > 0) {
         console.log('✅ Найден фильтр "Продавец"');
-        
+
         // Прокручиваем к фильтру продавца
         await driver.executeScript('arguments[0].scrollIntoView({block: "center", behavior: "smooth"})', sellerFilterTitle[0]);
         await driver.sleep(1000);
-        
+
         // Находим родительский элемент фильтра продавца
         const sellerFilter = await sellerFilterTitle[0].findElement(By.xpath('./ancestor::div[contains(@class, "filters-desktop__item")]'));
-        
+
         // Ищем кнопку "Показать все" внутри фильтра продавца
         const showAllButton = await sellerFilter.findElement(By.css('.filter__show-all'));
-        
+
         if (showAllButton) {
           console.log('✅ Найдена кнопка "Показать все" в фильтре продавца');
-          
+
           // Нажимаем на кнопку "Показать все"
           await safeClick(driver, showAllButton, 'кнопку "Показать все" в фильтре продавца');
-          
+
           // Ждем загрузки списка продавцов и появления поля поиска
           await driver.sleep(2000);
-          
+
           // Используем надежный способ для поиска поля ввода
           console.log('🔍 Ищем поле поиска продавцов...');
           const searchField = await findSellerSearchFieldWithJS(driver, sellerFilter);
-          
+
           if (searchField) {
             console.log('✅ Найдено поле поиска продавцов');
-            
+
             // Прокручиваем к полю поиска и активируем его
             await driver.executeScript('arguments[0].scrollIntoView({block: "center", behavior: "smooth"})', searchField);
             await driver.sleep(500);
-            
+
             // Нажимаем на поле поиска, чтобы активировать его
             await safeClick(driver, searchField, 'поле поиска продавцов');
             await driver.sleep(500);
-            
+
             console.log('✅ Поле поиска продавцов активировано и готово к вводу данных');
           } else {
             console.log('⚠️ Не найдено поле поиска продавцов');
-            
+
             // Если поле поиска не найдено, пробуем найти его с помощью JavaScript у корня документа
             const jsSearchField = await findSellerSearchFieldWithJS(driver);
             if (jsSearchField) {
               console.log('✅ Найдено поле поиска с помощью JavaScript (глобальный поиск)');
-              
+
               // Активируем поле через JavaScript
               await driver.executeScript(`
                 const element = arguments[0];
                 element.focus();
                 element.click();
               `, jsSearchField);
-              
+
               await driver.sleep(500);
               console.log('✅ Поле поиска продавцов активировано через JavaScript и готово к вводу данных');
             }
           }
-          
+
           console.log('✅ Фильтр продавцов открыт и готов к поиску.');
           return true;
         } else {
           console.log('⚠️ Не найдена кнопка "Показать все" в фильтре продавца');
-          
+
           // Если кнопка "Показать все" не найдена, пробуем найти элемент ввода напрямую
           console.log('🔄 Пробуем найти поле поиска без кнопки "Показать все"...');
           const searchField = await findSellerSearchFieldWithJS(driver, sellerFilter);
-          
+
           if (searchField) {
             console.log('✅ Найдено поле поиска продавцов напрямую');
             await driver.executeScript('arguments[0].scrollIntoView({block: "center", behavior: "smooth"})', searchField);
@@ -202,10 +202,10 @@ export async function openFiltersAndSearchSellers(driver) {
         }
       } else {
         console.log('⚠️ Не найден фильтр "Продавец" в панели фильтров');
-        
+
         // Пробуем найти поле поиска глобально
         const searchField = await findSellerSearchFieldWithJS(driver);
-        
+
         if (searchField) {
           console.log('✅ Найдено поле поиска продавцов с помощью JavaScript (глобальный поиск)');
           await driver.executeScript('arguments[0].scrollIntoView({block: "center", behavior: "smooth"})', searchField);
@@ -218,10 +218,10 @@ export async function openFiltersAndSearchSellers(driver) {
       }
     } else {
       console.log('⚠️ Не найдена кнопка "Все фильтры"');
-      
+
       // Если кнопка "Все фильтры" не найдена, пробуем найти её с помощью JavaScript
       console.log('🔄 Пробуем найти кнопку "Все фильтры" с помощью JavaScript...');
-      
+
       const allFiltersButtonJS = await driver.executeScript(`
         // Ищем по тексту кнопки
         const buttons = document.querySelectorAll('button');
@@ -241,22 +241,22 @@ export async function openFiltersAndSearchSellers(driver) {
         
         return null;
       `);
-      
+
       if (allFiltersButtonJS) {
         console.log('✅ Найдена кнопка "Все фильтры" с помощью JavaScript');
-        
+
         // Нажимаем на кнопку
         await driver.executeScript(`
           const button = arguments[0];
           button.click();
         `, allFiltersButtonJS);
-        
+
         await driver.sleep(2000);
-        
+
         // Ищем поле ввода напрямую
         console.log('🔄 Пробуем найти поле поиска напрямую...');
         const searchField = await findSellerSearchFieldWithJS(driver);
-        
+
         if (searchField) {
           console.log('✅ Найдено поле поиска продавцов с помощью JavaScript');
           await driver.executeScript('arguments[0].focus()', searchField);
@@ -266,16 +266,16 @@ export async function openFiltersAndSearchSellers(driver) {
         }
       }
     }
-    
+
     return false;
   } catch (error) {
-    console.error('❌ Ошибка при открытии фильтров и поиске продавцов:', error.message);
-    
+    console.error('❌ Ошибка при открытии фильтров и поиске продавцов:', error);
+
     // В случае ошибки пробуем найти поле ввода напрямую
     try {
       console.log('🔄 Пробуем найти поле поиска после ошибки...');
       const searchField = await findSellerSearchFieldWithJS(driver);
-      
+
       if (searchField) {
         console.log('✅ Найдено поле поиска продавцов с помощью JavaScript после ошибки');
         await driver.executeScript('arguments[0].focus()', searchField);
@@ -284,9 +284,9 @@ export async function openFiltersAndSearchSellers(driver) {
         return true;
       }
     } catch (jsError) {
-      console.error('❌ Ошибка при JavaScript-поиске поля ввода после ошибки:', jsError.message);
+      console.error('❌ Ошибка при JavaScript-поиске поля ввода после ошибки:', jsError);
     }
-    
+
     return false;
   }
 }
@@ -304,39 +304,39 @@ export async function activateSellerSearchAndInput(driver, searchText) {
     // To clear api requests
     await clearPerformanceEntries(driver)
     console.log(`🔍 Активация поля поиска и ввод запроса: "${searchText}"...`);
-    
+
     // Находим фильтр продавца
     const sellerFilterTitle = await driver.findElements(By.xpath('//h3[contains(text(), "Продавец")]'));
-    
+
     let sellerFilter = null;
     if (sellerFilterTitle.length > 0) {
       console.log('✅ Найден фильтр "Продавец"');
-      
+
       // Находим родительский элемент фильтра продавца
       sellerFilter = await sellerFilterTitle[0].findElement(By.xpath('./ancestor::div[contains(@class, "filters-desktop__item")]'));
     } else {
       console.log('⚠️ Не найден фильтр "Продавец". Будем искать элемент ввода глобально.');
     }
-    
+
     // Пытаемся найти поле поиска с помощью нашей специальной функции
     console.log('🔍 Ищем поле поиска с помощью JavaScript...');
     let searchField = await findSellerSearchFieldWithJS(driver, sellerFilter);
-    
+
     // Если не нашли с фильтром, попробуем глобальный поиск
     if (!searchField) {
       console.log('⚠️ Не найдено поле поиска в фильтре продавцов. Пробуем глобальный поиск...');
       searchField = await findSellerSearchFieldWithJS(driver);
     }
-    
+
     // Если все равно не нашли, ищем любой видимый инпут
     if (!searchField) {
       console.log('⚠️ Не найдено поле поиска продавцов ни одним из методов.');
-      
+
       // Последняя попытка - ищем любой инпут на странице
       try {
         const allInputs = await driver.findElements(By.css('input'));
         console.log(`На странице найдено ${allInputs.length} инпутов.`);
-        
+
         // Берем первый видимый инпут
         for (const input of allInputs) {
           try {
@@ -350,24 +350,24 @@ export async function activateSellerSearchAndInput(driver, searchText) {
           }
         }
       } catch (error) {
-        console.error('❌ Ошибка при поиске инпутов на странице:', error.message);
+        console.error('❌ Ошибка при поиске инпутов на странице:', error);
       }
-      
+
       if (!searchField) {
         return false;
       }
     }
-    
+
     // Прокручиваем к полю поиска
     await driver.executeScript('arguments[0].scrollIntoView({block: "center", behavior: "smooth"})', searchField);
     await driver.sleep(500);
-    
+
     // Активируем поле поиска любым доступным способом
     try {
       // 1. Попытка: клик через Selenium
       await safeClick(driver, searchField, 'поле поиска продавцов');
       await driver.sleep(500);
-      
+
       // 2. Попытка: JavaScript методы
       await driver.executeScript(`
         const element = arguments[0];
@@ -378,12 +378,12 @@ export async function activateSellerSearchAndInput(driver, searchText) {
         // Очистка 
         element.value = '';
       `, searchField);
-      
+
       await driver.sleep(500);
     } catch (error) {
-      console.error('❌ Ошибка при активации поля поиска:', error.message);
+      console.error('❌ Ошибка при активации поля поиска:', error);
     }
-    
+
     // Ввод текста по одному символу с задержкой
     // Это помогает избежать проблем с поиском, когда сайт не успевает обработать ввод
     const charLength = searchText.length;
@@ -395,23 +395,23 @@ export async function activateSellerSearchAndInput(driver, searchText) {
         el.value = currentValue + arguments[1];
         el.dispatchEvent(new Event('input', { bubbles: true }));
       `, searchField, char);
-      
+
       // Небольшая задержка после каждого символа
       await driver.sleep(100);
     }
-    
+
     console.log(`✅ Текст "${searchText}" введен в поле поиска продавцов`);
-    
+
     // Дополнительно нажимаем Enter для активации поиска
     try {
       await driver.actions().sendKeys('\uE007').perform(); // Enter key
     } catch (error) {
-      console.error('❌ Ошибка при отправке Enter:', error.message);
+      console.error('❌ Ошибка при отправке Enter:', error);
     }
-    
+
     // Ждем немного, чтобы поиск начал выполняться
     await driver.sleep(2000);
-    
+
     // Используем JavaScript для надежного поиска продавца в списке
     const foundProduct = await driver.executeScript(`
       try {
@@ -459,13 +459,19 @@ export async function activateSellerSearchAndInput(driver, searchText) {
         
         // Ищем элементы с текстом, совпадающим с именем продавца
         const matchingElements = [];
-        for (const el of allElements) {
-          const elText = (el.innerText || el.textContent || '').toLowerCase().trim();
-          if (elText && (elText === searchText || elText.includes(searchText) || searchText.includes(elText))) {
-            matchingElements.push(el);
+        // Находим четвертый элемент с классом filter__list (индекс 3)
+        const filterLists = document.querySelectorAll('.filter__list');
+        if (filterLists.length > 3) {
+          const targetList = filterLists[3];
+          // Ищем внутри этого элемента
+          const elementsInList = targetList.querySelectorAll('*');
+          for (const el of elementsInList) {
+            const elText = (el.innerText || el.textContent || '').toLowerCase().trim();
+            if (elText && (elText === searchText || elText.includes(searchText) || searchText.includes(elText))) {
+              matchingElements.push(el);
+            }
           }
         }
-        
         console.log('Найдено совпадений:', matchingElements.length);
         
         // Если найдены элементы, выбираем лучший
@@ -540,7 +546,7 @@ export async function activateSellerSearchAndInput(driver, searchText) {
         return { found: false, reason: 'error', message: e.toString() };
       }
     `, searchText.toLowerCase());
-    
+
     if (!foundProduct || !foundProduct.found) {
       // Если не нашли с помощью JavaScript, пробуем альтернативный метод
       if (foundProduct && foundProduct.reason === 'searching') {
@@ -548,14 +554,14 @@ export async function activateSellerSearchAndInput(driver, searchText) {
       } else {
         console.log(`⚠️ Не найдены результаты поиска для продавца "${searchText}".`);
       }
-      
+
       // Пробуем принудительный поиск по тексту как последнее средство
       console.log('🔄 Пробуем принудительный поиск по тексту...');
       const forceClickResult = await forceClickOnText(driver, searchText);
       if (!forceClickResult) {
         return false;
       }
-      
+
       console.log(`✅ Успешно нажали на продавца "${searchText}" с помощью принудительного клика`);
       await driver.sleep(1000);
       return true;
@@ -564,9 +570,9 @@ export async function activateSellerSearchAndInput(driver, searchText) {
       await driver.sleep(1000);
       return true;
     }
-    
+
   } catch (error) {
-    console.error('❌ Ошибка при активации поля поиска и вводе текста:', error.message);
+    console.error('❌ Ошибка при активации поля поиска и вводе текста:', error);
     return false;
   }
 }
@@ -582,7 +588,7 @@ export async function activateSellerSearchAndInput(driver, searchText) {
 export async function findSellerSearchFieldWithJS(driver, sellerFilter = null) {
   try {
     console.log('🔍 Поиск поля ввода с помощью JavaScript...');
-    
+
     // Если передан конкретный фильтр, ищем в нем
     if (sellerFilter) {
       const searchField = await driver.executeScript(`
@@ -623,13 +629,13 @@ export async function findSellerSearchFieldWithJS(driver, sellerFilter = null) {
         
         return null;
       `, sellerFilter);
-      
+
       if (searchField) {
         console.log('✅ Найдено поле поиска в фильтре с помощью JavaScript');
         return searchField;
       }
     }
-    
+
     // Ищем в глобальном контексте страницы
     const searchField = await driver.executeScript(`
       // Функция проверки, является ли элемент видимым
@@ -742,16 +748,16 @@ export async function findSellerSearchFieldWithJS(driver, sellerFilter = null) {
       
       return null;
     `);
-    
+
     if (searchField) {
       console.log('✅ Найдено поле поиска с помощью JavaScript');
       return searchField;
     }
-    
+
     console.log('⚠️ Не удалось найти поле поиска с помощью JavaScript');
     return null;
   } catch (error) {
-    console.error('❌ Ошибка при поиске поля поиска с помощью JavaScript:', error.message);
+    console.error('❌ Ошибка при поиске поля поиска с помощью JavaScript:', error);
     return null;
   }
 }
@@ -767,10 +773,15 @@ export async function findSellerSearchFieldWithJS(driver, sellerFilter = null) {
 export async function forceClickOnText(driver, text) {
   try {
     console.log(`🔍 Принудительный поиск и клик на элемент, содержащий текст "${text}"...`);
-    
+
     // Пробуем найти элемент по XPath с более широким поиском
     const result = await driver.executeScript(`
       try {
+        const resetButtons = document.querySelectorAll('.filters-desktop__btn-reset');
+        if (resetButtons && resetButtons.length > 4) {
+            resetButtons[4].scrollIntoView({block: "center", behavior: "smooth"});
+            resetButtons[4].click();
+        }
         const searchText = arguments[0].toLowerCase();
         
         // Функция проверки видимости элемента
@@ -971,7 +982,7 @@ export async function forceClickOnText(driver, text) {
         return false;
       }
     `, text);
-    
+
     if (result) {
       console.log(`✅ Успешно нажали на элемент с текстом "${text}" через JavaScript`);
       await driver.sleep(1000); // Даем время для обработки клика
@@ -981,7 +992,7 @@ export async function forceClickOnText(driver, text) {
       return false;
     }
   } catch (error) {
-    console.error(`❌ Ошибка при принудительном клике на элемент с текстом "${text}":`, error.message);
+    console.error(`❌ Ошибка при принудительном клике на элемент с текстом "${text}":`, error);
     return false;
   }
 } 
