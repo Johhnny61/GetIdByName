@@ -15,7 +15,7 @@ import { By } from 'selenium-webdriver';
 import { setupDriver, openWildberriesPage } from './src/browser.js';
 import { openFiltersAndSearchSellers, activateSellerSearchAndInput, safeClick } from './src/click.js';
 import { searchSellerByName } from './src/search.js';
-import { setupRequestListeners, getCapturedRequests, extractSellerIdFromCapturedRequests, stopRequestListeners } from './src/api.js';
+import { getCapturedRequests, extractSellerIdFromCapturedRequests, stopRequestListeners, setupNetworkInterception } from './src/api.js';
 import { getSellersWithoutId, updateSellerIdInDatabase, closeDbConnection } from './src/db-operations.js';
 
 // Глобальные переменные
@@ -27,62 +27,12 @@ let capturedRequests = [];
  * Выводит содержимое всех инпутов и текстовых элементов на странице
  * @param {WebDriver} driver - Драйвер Selenium
  */
-async function debugDOMStructure(driver) {
-  try {
-    console.log('🔍 Отладка DOM-структуры страницы...');
-    
-    // Получаем все инпуты на странице
-    const inputs = await driver.findElements(By.css('input'));
-    console.log(`Найдено ${inputs.length} инпутов на странице:`);
-    
-    // Выводим информацию о каждом инпуте
-    for (let i = 0; i < inputs.length; i++) {
-      try {
-        const input = inputs[i];
-        const isDisplayed = await input.isDisplayed();
-        const type = await input.getAttribute('type') || 'не указан';
-        const placeholder = await input.getAttribute('placeholder') || 'не указан';
-        const className = await input.getAttribute('class') || 'не указан';
-        const id = await input.getAttribute('id') || 'не указан';
-        const name = await input.getAttribute('name') || 'не указан';
-        
-        console.log(`Инпут #${i+1}: Type=${type}, Placeholder=${placeholder}, Class=${className}, ID=${id}, Name=${name}, Displayed=${isDisplayed}`);
-      } catch (error) {
-        console.log(`Ошибка при анализе инпута #${i+1}:`, error.message);
-      }
-    }
-    
-    // Получаем и выводим HTML структуру фильтра продавца
-    try {
-      const sellerFilterTitle = await driver.findElements(By.xpath('//h3[contains(text(), "Продавец")]'));
-      
-      if (sellerFilterTitle.length > 0) {
-        console.log('✅ Найден фильтр "Продавец"');
-        
-        // Находим родительский элемент фильтра продавца
-        const sellerFilter = await sellerFilterTitle[0].findElement(By.xpath('./ancestor::div[contains(@class, "filters-desktop__item")]'));
-        
-        // Выводим HTML содержимое фильтра продавцов
-        const sellerFilterHtml = await driver.executeScript('return arguments[0].outerHTML', sellerFilter);
-        console.log('📄 HTML фильтра продавцов:');
-        console.log(sellerFilterHtml);
-      }
-    } catch (error) {
-      console.error('❌ Ошибка при анализе фильтра продавцов:', error.message);
-    }
-    
-    console.log('✅ Отладка DOM-структуры завершена');
-  } catch (error) {
-    console.error('❌ Ошибка при отладке DOM-структуры:', error.message);
-  }
-}
 
 /**
  * Основная функция для запуска процесса
  */
 async function main() {
   try {
-
     console.log('🔌 Подключение к базе данных установлено.');
 
     // Получаем список продавцов без ID
@@ -93,8 +43,6 @@ async function main() {
       return;
     }
     
-    console.log(`🔍 Найдено ${sellersData.length} продавцов без ID в базе данных.`);
-
     // Настраиваем драйвер браузера
     mainDriver = await setupDriver({
       width: 1200,
@@ -103,7 +51,7 @@ async function main() {
     });
     
     // Настраиваем обработчики для перехвата запросов с помощью Performance API
-    await setupRequestListeners(mainDriver);
+    await setupNetworkInterception(mainDriver);
 
     // Открываем страницу Wildberries
     await openWildberriesPage(mainDriver);
@@ -113,10 +61,6 @@ async function main() {
     
     if (!filtersOpened) {
       console.error('❌ Не удалось открыть фильтры для поиска продавцов.');
-      
-      // Запускаем отладку DOM-структуры
-      await debugDOMStructure(mainDriver);
-      
       return;
     }
     
@@ -133,9 +77,7 @@ async function main() {
         
         if (!searchActivated) {
           console.error(`❌ Не удалось активировать поиск для продавца "${seller.firm_name}".`);
-          
-          // Запускаем отладку DOM-структуры
-          await debugDOMStructure(mainDriver);
+
           
           // Пробуем использовать старый метод поиска в качестве запасного варианта
           console.log(`🔄 Пробуем использовать запасной метод поиска...`);
@@ -191,16 +133,11 @@ async function main() {
             } else {
               console.log(`⚠️ Найдены результаты поиска, но не удалось получить элемент для клика.`);
               
-              // Запускаем отладку DOM-структуры
-              await debugDOMStructure(mainDriver);
-              
               continue;
             }
           } else {
             console.log(`⚠️ Не найдены результаты поиска для продавца "${seller.firm_name}".`);
             
-            // Запускаем отладку DOM-структуры
-            await debugDOMStructure(mainDriver);
             
             // Пробуем использовать запасной метод поиска
             console.log(`🔄 Пробуем использовать запасной метод поиска...`);

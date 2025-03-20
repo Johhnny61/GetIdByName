@@ -13,9 +13,11 @@
   "license": "ISC",
   "description": "Инструмент для получения ID продавцов Wildberries по их названиям",
   "dependencies": {
-    "chromedriver": "^134.0.3",
     "dotenv": "^16.4.5",
     "pg": "^8.11.3",
     "selenium-webdriver": "^4.8.0"
+  },
+  "devDependencies": {
+    "chromedriver": "^133.0.2"
   }
 }

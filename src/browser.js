@@ -14,21 +14,12 @@ import { safeClick } from './click.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-/**
- * Настраивает драйвер Selenium WebDriver
- * @param {Object} options - Опции настройки
- * @returns {Promise<WebDriver>} - Настроенный драйвер
- */
 export async function setupDriver(options = {}) {
-  try {
-    console.log('🔧 Настройка драйвера...');
-    
+  try {    
     // Получаем путь к chromedriver
     const nodeModulesPath = path.join(__dirname, '..', 'node_modules');
     const chromedriverPath = path.join(nodeModulesPath, 'chromedriver', 'lib', 'chromedriver', 'chromedriver');
-    
-    console.log(`📂 Путь к chromedriver: ${chromedriverPath}`);
-    
+        
     // Проверяем, существует ли файл chromedriver
     if (fs.existsSync(chromedriverPath)) {
       console.log('✅ Файл chromedriver найден');
@@ -38,22 +29,6 @@ export async function setupDriver(options = {}) {
     
     // Настраиваем опции Chrome
     const chromeOptions = new Options();
-    
-    // // Добавляем аргументы для Chrome
-    // chromeOptions.addArguments(
-    //   '--start-maximized',
-    //   '--disable-infobars',
-    //   '--disable-extensions',
-    //   '--disable-notifications',
-    //   '--disable-popup-blocking',
-    //   '--disable-password-manager',
-    //   '--disable-features=AutofillServerCommunication'
-    // );
-    
-    // Настраиваем размер окна
-    const width = options.width || 1200;
-    const height = options.height || 800;
-    chromeOptions.windowSize({ width, height });
     
     // Если включено использование Performance API для перехвата запросов
     if (options.enableNetworkMonitoring) {
@@ -71,8 +46,6 @@ export async function setupDriver(options = {}) {
     // Инициализируем Performance API в браузере
     if (options.enableNetworkMonitoring) {
       await driver.executeScript(`
-        // Увеличиваем размер буфера для сбора большего количества запросов
-        window.performance.setResourceTimingBufferSize(1000);
         // Создаем глобальную переменную для хранения перехваченных запросов
         window.capturedPerformanceRequests = [];
         console.log('Performance API инициализирован для мониторинга сетевых запросов');
@@ -128,8 +101,6 @@ export async function setupDriver(options = {}) {
                 }
               }
             }
-            
-
             
             return window.capturedPerformanceRequests;
           } catch (error) {
@@ -281,7 +252,7 @@ export async function acceptCookies(driver) {
             console.log('✅ Cookies приняты успешно.');
             return true;
           } catch (clickError) {
-            console.error(`❌ Ошибка при нажатии на кнопку для принятия cookies:`, clickError.message);
+            console.error(`❌ Ошибка при нажатии на кнопку для принятия cookies:`, clickError);
             
             // Если обычный клик не сработал, пробуем через JavaScript
             try {
@@ -289,7 +260,7 @@ export async function acceptCookies(driver) {
               console.log('✅ Cookies приняты через JavaScript.');
               return true;
             } catch (jsError) {
-              console.error(`❌ Ошибка при JavaScript-нажатии:`, jsError.message);
+              console.error(`❌ Ошибка при JavaScript-нажатии:`, jsError);
             }
           }
         }
@@ -322,7 +293,7 @@ export async function acceptCookies(driver) {
         }
       }
     } catch (error) {
-      console.error('❌ Ошибка при поиске по тексту:', error.message);
+      console.error('❌ Ошибка при поиске по тексту:', error);
     }
     
     // Если ничего не нашли, пробуем нажать Escape или отправить пустой клик, чтобы закрыть модальное окно
@@ -347,13 +318,13 @@ export async function acceptCookies(driver) {
         }
       }
     } catch (error) {
-      console.error('❌ Ошибка при попытке отправить Escape:', error.message);
+      console.error('❌ Ошибка при попытке отправить Escape:', error);
     }
     
     console.log('ℹ️ Не удалось найти или активировать кнопку принятия cookies.');
     return false;
   } catch (error) {
-    console.error('❌ Ошибка при принятии cookies:', error.message);
+    console.error('❌ Ошибка при принятии cookies:', error);
     return false;
   }
 }
@@ -378,7 +349,7 @@ export async function openWildberriesPage(driver) {
     
     return true;
   } catch (error) {
-    console.error('❌ Ошибка при открытии страницы Wildberries:', error.message);
+    console.error('❌ Ошибка при открытии страницы Wildberries:', error);
     return false;
   }
 } 

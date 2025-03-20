@@ -9,23 +9,6 @@
 let capturedRequests = [];
 
 /**
- * Настраивает слушатели сетевых запросов
- * @param {WebDriver} driver - Драйвер Selenium
- */
-export async function setupRequestListeners(driver) {
-  try {
-    console.log('🔧 Настройка перехвата сетевых запросов через Performance API...');
-    
-    // Настраиваем перехват запросов через Performance API
-    await setupNetworkInterception(driver);
-    
-    console.log('✅ Перехват сетевых запросов настроен');
-  } catch (error) {
-    console.error('❌ Ошибка при настройке обработчиков запросов:', error.message);
-  }
-}
-
-/**
  * Настраивает перехват сетевых запросов с помощью Performance API
  * @param {WebDriver} driver - Драйвер Selenium
  */
@@ -140,7 +123,7 @@ export async function setupNetworkInterception(driver) {
     
     console.log('✅ Перехват сетевых запросов через Performance API настроен');
   } catch (error) {
-    console.error('❌ Ошибка при настройке перехвата сетевых запросов:', error.message);
+    console.error('❌ Ошибка при настройке перехвата сетевых запросов:', error);
     throw error;
   }
 }

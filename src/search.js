@@ -4,7 +4,7 @@
  */
 
 import { By } from 'selenium-webdriver';
-import { safeClick, safeInput, findSellerSearchFieldWithJS, forceClickOnText } from './click.js';
+import { safeClick, safeInput, findSellerSearchFieldWithJS } from './click.js';
 import { scrollWithOffset } from './scroll.js';
 import { getCapturedRequests } from './api.js';
 
@@ -90,21 +90,21 @@ export async function searchSellerByName(driver, sellerName, capturedRequests) {
     
     // Ввод имени продавца в поле поиска по частям с задержкой
     // Это помогает избежать проблем с поиском, когда сайт не успевает обработать ввод
-    const charLength = sellerName.length;
-    for (let i = 0; i < charLength; i++) {
-      const char = sellerName.charAt(i);
-      await driver.executeScript(`
+    await driver.executeScript(`
         const el = arguments[0];
-        const currentValue = el.value;
-        el.value = currentValue + arguments[1];
-        el.dispatchEvent(new Event('input', { bubbles: true }));
-      `, searchField, char);
+        const searchText = arguments[1];
       
-      // Небольшая задержка после каждого символа
-      await driver.sleep(100);
-    }
-    
-    console.log(`✅ Введен текст в поле поиска: "${sellerName}"`);
+        // Устанавливаем значение сразу как всё слово
+        el.value = searchText;
+        
+        // Генерируем событие input для обновления значений
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      `, searchField, searchText);
+      
+    // Небольшая задержка после выполнения
+    await driver.sleep(500);
+      
+    console.log(`✅ Текст "${searchText}" введен в поле поиска продавцов`);
     
     // Дополнительно нажимаем Enter для активации поиска
     try {
@@ -250,13 +250,6 @@ export async function searchSellerByName(driver, sellerName, capturedRequests) {
       if (foundProduct && foundProduct.reason === 'searching') {
         console.log(`⚠️ Продавец не найден в списке (обнаружен класс searching)`);
       } else {
-        console.log(`⚠️ Продавец "${sellerName}" не найден в списке фильтров. Пропускаем...`);
-      }
-      
-      // Пробуем принудительный поиск по тексту как последний шанс
-      console.log('🔄 Пробуем принудительный поиск по тексту...');
-      const forceClickResult = await forceClickOnText(driver, sellerName);
-      if (!forceClickResult) {
         return false;
       }
       
