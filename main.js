@@ -16,7 +16,7 @@ import { setupDriver, openWildberriesPage } from './src/browser.js';
 import { openFiltersAndSearchSellers, activateSellerSearchAndInput, safeClick } from './src/click.js';
 import { searchSellerByName } from './src/search.js';
 import { getCapturedRequests, extractSellerIdFromCapturedRequests, stopRequestListeners, setupNetworkInterception } from './src/api.js';
-import { getSellersWithoutId, updateSellerIdInDatabase, closeDbConnection } from './src/db-operations.js';
+import { getSellersWithoutId, updateSellerIdInDatabase, closeDbConnection, deleteNameFromDB } from './src/db-operations.js';
 
 // Глобальные переменные
 let mainDriver = null;
@@ -114,7 +114,7 @@ async function main() {
                   break;
                 }
               } catch (error) {
-                console.error(`❌ Ошибка при получении имени результата поиска:`, error.message);
+                console.error(`❌ Ошибка при получении имени результата поиска:`, error);
               }
             }
             

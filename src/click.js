@@ -5,6 +5,7 @@
 
 import { By, until, Key } from 'selenium-webdriver';
 import { clearPerformanceEntries } from "./api.js"
+import { deleteNameFromDB } from "./db-operations.js";
 
 export async function safeClick(driver, element) {
   try {
@@ -293,165 +294,198 @@ export async function activateSellerSearchAndInput(driver, searchText) {
     await driver.sleep(2000);
 
     // Используем JavaScript для надежного поиска продавца в списке
-    const foundProduct = await driver.executeScript(`
-      try {
-        const searchText = arguments[0].toLowerCase();
-        console.log('Ищем продавца в списке:', searchText);
+    // const foundProduct = await driver.executeScript(`
+    //   try {
+    //     const searchText = arguments[0].toLowerCase();
+    //     console.log('Ищем продавца в списке:', searchText);
         
-        // Функция проверки видимости элемента
-        function isVisible(element) {
-          if (!element) return false;
-          if (window.getComputedStyle(element).display === 'none') return false;
-          if (window.getComputedStyle(element).visibility === 'hidden') return false;
-          if (element.offsetParent === null && element.tagName !== 'BODY') return false;
-          return element.offsetWidth > 0 && element.offsetHeight > 0;
-        }
+    //     // Функция проверки видимости элемента
+    //     function isVisible(element) {
+    //       if (!element) return false;
+    //       if (window.getComputedStyle(element).display === 'none') return false;
+    //       if (window.getComputedStyle(element).visibility === 'hidden') return false;
+    //       if (element.offsetParent === null && element.tagName !== 'BODY') return false;
+    //       return element.offsetWidth > 0 && element.offsetHeight > 0;
+    //     }
         
-        // Проверяем, есть ли класс "searching", что означает отсутствие результатов
-        const searchingClass = document.querySelector('.filter__input-search.input-search.searching');
-        const emptySearch = document.querySelector('.filter__empty-search');
+    //     // Проверяем, есть ли класс "searching", что означает отсутствие результатов
+    //     const searchingClass = document.querySelector('.filter__input-search.input-search.searching');
+    //     const emptySearch = document.querySelector('.filter__empty-search');
         
-        if ((searchingClass && isVisible(searchingClass)) || 
-            (emptySearch && isVisible(emptySearch))) {
-          console.log('Обнаружен класс searching или empty-search, продавец не найден');
-          return { found: false, reason: 'searching' };
-        }
+    //     if ((searchingClass && isVisible(searchingClass)) || 
+    //         (emptySearch && isVisible(emptySearch))) {
+    //       console.log('Обнаружен класс searching или empty-search, продавец не найден');
+    //       return { found: false, reason: 'searching' };
+    //     }
         
-        // Ищем все возможные элементы списка продавцов
-        const selectors = [
-          '.checkbox-with-text__text', 
-          '.filter__item', 
-          '.checkbox-with-text',
-          '.checkbox-with-text *',
-          '.filter__checkbox',
-          '.filter__list *'
-        ];
+    //     // Ищем все возможные элементы списка продавцов
+    //     const selectors = [
+    //       '.checkbox-with-text__text', 
+    //       '.filter__item', 
+    //       '.checkbox-with-text',
+    //       '.checkbox-with-text *',
+    //       '.filter__checkbox',
+    //       '.filter__list *'
+    //     ];
         
-        const allElements = [];
-        for (const selector of selectors) {
-          const elements = document.querySelectorAll(selector);
-          for (const el of elements) {
-            if (isVisible(el) && !allElements.includes(el)) {
-              allElements.push(el);
-            }
-          }
-        }
+    //     const allElements = [];
+    //     for (const selector of selectors) {
+    //       const elements = document.querySelectorAll(selector);
+    //       for (const el of elements) {
+    //         if (isVisible(el) && !allElements.includes(el)) {
+    //           allElements.push(el);
+    //         }
+    //       }
+    //     }
         
-        // Ищем элементы с текстом, совпадающим с именем продавца
-        const matchingElements = [];
-        // Находим четвертый элемент с классом filter__list (индекс 3)
-        const filterLists = document.querySelectorAll('.filter__list');
-        if (filterLists.length > 3) {
-          const targetList = filterLists[3];
-          // Ищем внутри этого элемента
-          const elementsInList = targetList.querySelectorAll('*');
-          for (const el of elementsInList) {
-            const elText = (el.innerText || el.textContent || '').toLowerCase().trim();
-            if (elText && (elText === searchText || elText.includes(searchText) || searchText.includes(elText))) {
-              matchingElements.push(el);
-            }
-          }
-        }
-        console.log('Найдено совпадений:', matchingElements.length);
+    //     // Ищем элементы с текстом, совпадающим с именем продавца
+    //     const matchingElements = [];
+    //     // Находим четвертый элемент с классом filter__list (индекс 3)
+    //     const filterLists = document.querySelectorAll('.filter__list');
+    //     if (filterLists.length > 3) {
+    //       const targetList = filterLists[3];
+    //       // Ищем внутри этого элемента
+    //       const elementsInList = targetList.querySelectorAll('*');
+    //       for (const el of elementsInList) {
+    //         const elText = (el.innerText || el.textContent || '').toLowerCase().trim();
+    //         if (elText && (elText === searchText || elText.includes(searchText) || searchText.includes(elText))) {
+    //           matchingElements.push(el);
+    //         }
+    //       }
+    //     }
+    //     console.log('Найдено совпадений:', matchingElements.length);
         
-        // Если найдены элементы, выбираем лучший
-        if (matchingElements.length > 0) {
-          // Сортируем по точности совпадения
-          matchingElements.sort((a, b) => {
-            const aText = (a.innerText || a.textContent || '').toLowerCase().trim();
-            const bText = (b.innerText || b.textContent || '').toLowerCase().trim();
+    //     // Если найдены элементы, выбираем лучший
+    //     if (matchingElements.length > 0) {
+    //       // Сортируем по точности совпадения
+    //       matchingElements.sort((a, b) => {
+    //         const aText = (a.innerText || a.textContent || '').toLowerCase().trim();
+    //         const bText = (b.innerText || b.textContent || '').toLowerCase().trim();
             
-            // Приоритет точным совпадениям
-            if (aText === searchText && bText !== searchText) return -1;
-            if (aText !== searchText && bText === searchText) return 1;
+    //         // Приоритет точным совпадениям
+    //         if (aText === searchText && bText !== searchText) return -1;
+    //         if (aText !== searchText && bText === searchText) return 1;
             
-            // Затем приоритет элементам checkbox-with-text
-            const aHasCheckbox = a.classList.contains('checkbox-with-text') || 
-                               a.closest('.checkbox-with-text') !== null;
-            const bHasCheckbox = b.classList.contains('checkbox-with-text') || 
-                               b.closest('.checkbox-with-text') !== null;
+    //         // Затем приоритет элементам checkbox-with-text
+    //         const aHasCheckbox = a.classList.contains('checkbox-with-text') || 
+    //                            a.closest('.checkbox-with-text') !== null;
+    //         const bHasCheckbox = b.classList.contains('checkbox-with-text') || 
+    //                            b.closest('.checkbox-with-text') !== null;
             
-            if (aHasCheckbox && !bHasCheckbox) return -1;
-            if (!aHasCheckbox && bHasCheckbox) return 1;
+    //         if (aHasCheckbox && !bHasCheckbox) return -1;
+    //         if (!aHasCheckbox && bHasCheckbox) return 1;
             
-            return 0;
-          });
+    //         return 0;
+    //       });
           
-          const bestMatch = matchingElements[0];
+    //       const bestMatch = matchingElements[0];
           
-          // Пробуем найти кликабельный элемент
-          let elementToClick = bestMatch;
+    //       // Пробуем найти кликабельный элемент
+    //       let elementToClick = bestMatch;
 
-          console.log(elementToClick);
+    //       console.log(elementToClick);
           
-          // Если это не чекбокс или его контейнер, ищем родительский элемент
-          if (!bestMatch.classList.contains('checkbox-with-text')) {
-            const parent = bestMatch.closest('.checkbox-with-text') || 
-                          bestMatch.closest('.filter__item') || 
-                          bestMatch.closest('li');
+    //       // Если это не чекбокс или его контейнер, ищем родительский элемент
+    //       if (!bestMatch.classList.contains('checkbox-with-text')) {
+    //         const parent = bestMatch.closest('.checkbox-with-text') || 
+    //                       bestMatch.closest('.filter__item') || 
+    //                       bestMatch.closest('li');
             
-            if (parent) elementToClick = parent;
-          }
+    //         if (parent) elementToClick = parent;
+    //       }
           
-          // Прокручиваем к элементу и выделяем его для отладки
-          elementToClick.scrollIntoView({block: "center", behavior: "smooth"});
-          const originalStyle = elementToClick.style.cssText;
-          elementToClick.style.border = '2px solid red';
-          elementToClick.style.backgroundColor = 'yellow';
+    //       // Прокручиваем к элементу и выделяем его для отладки
+    //       elementToClick.scrollIntoView({block: "center", behavior: "smooth"});
+    //       const originalStyle = elementToClick.style.cssText;
+    //       elementToClick.style.border = '2px solid red';
+    //       elementToClick.style.backgroundColor = 'yellow';
           
-          // Кликаем по элементу
-          setTimeout(() => {
-            try {
-              elementToClick.click();
-              console.log('Клик выполнен на элемент:', elementToClick.tagName, 
-                          'с текстом:', (elementToClick.innerText || '').substring(0, 50));
+    //       // Кликаем по элементу
+    //       setTimeout(() => {
+    //         try {
+
+    //           console.log('!!!!!!!!!!!!!!!!!!!!!!!')
+    //           console.log(elementToClick)
+    //           console.log('!!!!!!!!!!!!!!!!!!!!!!!')
+    //           elementToClick.click();
+    //           console.log('Клик выполнен на элемент:', elementToClick.tagName, 
+    //                       'с текстом:', (elementToClick.innerText || '').substring(0, 50));
               
-              // Восстанавливаем стиль
-              setTimeout(() => {
-                elementToClick.style.cssText = originalStyle;
-              }, 1000);
-            } catch (e) {
-              console.error('Ошибка при клике:', e);
-            }
-          }, 500);
+    //           // Восстанавливаем стиль
+    //           setTimeout(() => {
+    //             elementToClick.style.cssText = originalStyle;
+    //           }, 1000);
+    //         } catch (e) {
+    //           console.error('Ошибка при клике:', e);
+    //         }
+    //       }, 500);
           
-          return { 
-            found: true, 
-            element: elementToClick,
-            text: elementToClick.innerText || elementToClick.textContent || ''
-          };
-        }
+    //       return { 
+    //         found: true, 
+    //         element: elementToClick,
+    //         text: elementToClick.innerText || elementToClick.textContent || ''
+    //       };
+    //     }
         
-        return { found: false, reason: 'no_matches' };
-      } catch (e) {
-        console.error('Ошибка в JavaScript при поиске продавца:', e);
-        return { found: false, reason: 'error', message: e.toString() };
+    //     return { found: false, reason: 'no_matches' };
+    //   } catch (e) {
+    //     console.error('Ошибка в JavaScript при поиске продавца:', e);
+    //     return { found: false, reason: 'error', message: e.toString() };
+    //   }
+    // `, searchText.toLowerCase());
+
+    const foundProduct = await driver.executeScript(`
+      const searchText = arguments[0];
+      const containers = document.querySelectorAll('.filters-desktop__item.j-filter-container');
+      
+      for (const container of containers) {
+        const title = container.querySelector('.filters-desktop__item-title');
+        if (title && title.textContent.trim() === 'Продавец') {
+          const checkboxes = container.querySelectorAll('.checkbox-with-text__text');
+          for (const checkbox of checkboxes) {
+            if (checkbox.textContent.trim() === searchText) {
+              checkbox.scrollIntoView({block: "center", behavior: "smooth"});
+              checkbox.click();
+              return { found: true, text: checkbox.textContent.trim() };
+            }
+          }
+        }
       }
-    `, searchText.toLowerCase());
+      return { found: false };
+    `, searchText);
+
+    // if (!foundProduct || !foundProduct.found) {
+    //   // Если не нашли с помощью JavaScript, пробуем альтернативный метод
+    //   if (foundProduct && foundProduct.reason === 'searching') {
+    //     console.log(`⚠️ Продавец "${searchText}" не найден в списке (обнаружен класс searching).`);
+    //   } else {
+    //     console.log(`⚠️ Не найдены результаты поиска для продавца "${searchText}".`);
+    //   }
+
+    //   // Пробуем принудительный поиск по тексту как последнее средство
+    //   console.log('🔄 Пробуем принудительный поиск по тексту...');
+    //   const forceClickResult = await forceClickOnText(driver, searchText);
+    //   if (!forceClickResult) {
+    //     return false;
+    //   }
+
+    //   console.log(`✅ Успешно нажали на продавца "${searchText}" с помощью принудительного клика`);
+    //   await driver.sleep(1000);
+    //   return true;
+    // } else {
+    //   console.log(`✅ Найден результат поиска для продавца "${searchText}": ${foundProduct.text}`);
+    //   await driver.sleep(1000);
+    //   return true;
+    // }
 
     if (!foundProduct || !foundProduct.found) {
-      // Если не нашли с помощью JavaScript, пробуем альтернативный метод
-      if (foundProduct && foundProduct.reason === 'searching') {
-        console.log(`⚠️ Продавец "${searchText}" не найден в списке (обнаружен класс searching).`);
-      } else {
-        console.log(`⚠️ Не найдены результаты поиска для продавца "${searchText}".`);
-      }
-
-      // Пробуем принудительный поиск по тексту как последнее средство
-      console.log('🔄 Пробуем принудительный поиск по тексту...');
-      const forceClickResult = await forceClickOnText(driver, searchText);
-      if (!forceClickResult) {
-        return false;
-      }
-
-      console.log(`✅ Успешно нажали на продавца "${searchText}" с помощью принудительного клика`);
-      await driver.sleep(1000);
-      return true;
-    } else {
-      console.log(`✅ Найден результат поиска для продавца "${searchText}": ${foundProduct.text}`);
-      await driver.sleep(1000);
-      return true;
-    }
+      console.log('Not found');
+      console.log('Deleting2');
+      await deleteNameFromDB(searchText);
+      return false;
+    } 
+    console.log('Found')
+    return true;
 
   } catch (error) {
     console.error('❌ Ошибка при активации поля поиска и вводе текста:', error);
@@ -678,6 +712,10 @@ export async function forceClickOnText(driver, text) {
             
             return 0;
           });
+
+          console.log('!!!!!!!!!!!!!');
+          console.log(matchingElements);
+          console.log('!!!!!!!!!!!!!');
           
           // Берем лучший элемент
           const element = matchingElements[0];

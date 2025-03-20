@@ -7,7 +7,7 @@
  * Использование: node dbActivities/clearSellerIds.js
  */
 
-import db, { DB_CONFIG } from '../db.js';
+import db from '../db.js';
 
 /**
  * Очищает значения столбца wb_id в таблице продавцов
@@ -19,7 +19,7 @@ async function clearSellerIds(withConfirmation = true) {
     if (withConfirmation) {
       // Получаем количество записей, которые будут очищены
       const countResult = await db.query(`
-        SELECT COUNT(*) FROM ${DB_CONFIG.tableName} 
+        SELECT COUNT(*) FROM sellers_wb 
         WHERE wb_id IS NOT NULL
       `);
       
@@ -39,7 +39,7 @@ async function clearSellerIds(withConfirmation = true) {
     
     // Выполняем операцию очистки
     const result = await db.query(`
-      UPDATE ${DB_CONFIG.tableName}
+      UPDATE sellers_wb
       SET wb_id = NULL, wb_link = NULL
       WHERE wb_id IS NOT NULL
     `);

@@ -218,6 +218,9 @@ export async function searchSellerByName(driver, sellerName, capturedRequests) {
           // Кликаем по элементу
           setTimeout(() => {
             try {
+            console.log('!!!!!!!!!!!!!!!!!!!!!!!')
+              console.log(elementToClick)
+              console.log('!!!!!!!!!!!!!!!!!!!!!!!')
               elementToClick.click();
               console.log('Клик выполнен на элемент:', elementToClick.tagName, 
                           'с текстом:', (elementToClick.innerText || '').substring(0, 50));

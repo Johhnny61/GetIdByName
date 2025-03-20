@@ -7,7 +7,7 @@
  * Использование: node dbActivities/countSellersWithId.js
  */
 
-import db, { DB_CONFIG } from '../db.js';
+import db from '../db.js';
 
 /**
  * Подсчитывает и выводит в консоль количество продавцов с идентификаторами
@@ -17,7 +17,7 @@ async function countSellersWithId() {
   try {
     // Получаем общее количество продавцов
     const totalResult = await db.query(`
-      SELECT COUNT(*) as total FROM ${DB_CONFIG.tableName}
+      SELECT COUNT(*) as total FROM sellers_wb
       WHERE firm_name IS NOT NULL AND firm_name != ''
     `);
     
@@ -25,7 +25,7 @@ async function countSellersWithId() {
     
     // Получаем количество продавцов с ID
     const withIdResult = await db.query(`
-      SELECT COUNT(*) as with_id FROM ${DB_CONFIG.tableName}
+      SELECT COUNT(*) as with_id FROM sellers_wb
       WHERE wb_id IS NOT NULL
     `);
     
@@ -48,7 +48,7 @@ async function countSellersWithId() {
     if (withId > 0) {
       const examplesResult = await db.query(`
         SELECT firm_name, wb_id, wb_link
-        FROM ${DB_CONFIG.tableName}
+        FROM sellers_wb
         WHERE wb_id IS NOT NULL
         ORDER BY id ASC
         LIMIT 1000
